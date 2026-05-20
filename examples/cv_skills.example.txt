@@ -1,0 +1,13 @@
+Technical Skills:
+Languages: Python, JavaScript, Java, C++
+Frameworks: Django, Flask, Express, Spring Boot, React, Angular
+Databases: PostgreSQL, MySQL, MongoDB, Redis
+Cloud: AWS (EC2, S3, Lambda, RDS), Docker, Kubernetes
+Tools: Git, Jenkins, Travis CI, Jira, Confluence
+Concepts: RESTful APIs, Microservices, CI/CD, Agile, Test-Driven Development
+
+Experience:
+- Designed and implemented REST APIs for a financial application using Python/Django.
+- Led a team of 3 engineers in migrating a monolithic Java application to a microservices architecture using Spring Boot, Docker, and Kubernetes on AWS.
+- Developed CI/CD pipelines using Jenkins and integrated automated testing.
+- Optimized database queries for a high-traffic e-commerce platform (PostgreSQL).

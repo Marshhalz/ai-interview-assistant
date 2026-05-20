@@ -1,0 +1,34 @@
+# ───────────────────────────────────────────────────────────────────
+# AI Interview Assistant — Python dependencies
+# Python 3.10+ recommended
+# ───────────────────────────────────────────────────────────────────
+
+# Web server / async
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+websockets>=13.0
+python-multipart>=0.0.9
+
+# Speech-to-Text (CPU worker)
+faster-whisper>=1.0.0          # bundled Silero VAD + Whisper inference
+
+# LLM client (talks to Ollama running locally)
+langchain-ollama>=0.2.0
+ollama>=0.3.0
+
+# HuggingFace ecosystem (similarity checker, emotion, audio-tone models)
+transformers>=4.40.0
+torch>=2.2.0
+torchvision>=0.17.0
+torchaudio>=2.2.0
+
+# Audio I/O (client side)
+sounddevice>=0.4.6
+scipy>=1.13.0
+
+# Computer vision (facial emotion on client side)
+opencv-python>=4.10.0
+Pillow>=10.0.0
+
+# Utilities
+numpy>=1.26.0

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interviewee - Interview Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --primary-dark-color: #2980b9;
+            --secondary-color: #2ecc71; /* A nice green */
+            --accent-color: #f39c12;
+            --text-color: #34495e;
+            --light-text-color: #7f8c8d;
+            --bg-color: #f4f6f8;
+            --card-bg-color: #ffffff;
+            --border-color: #dfe6e9;
+            --error-bg-color: #f8d7da;
+            --error-text-color: #721c24;
+            --success-bg-color: #d4edda;
+            --success-text-color: #155724;
+            --font-family: 'Roboto', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            display: flex; /* For centering the wrapper */
+            justify-content: center;
+            align-items: flex-start; /* Align to top if content is short */
+            min-height: 100vh;
+        }
+
+        .container-wrapper {
+            max-width: 700px;
+            width: 100%; /* Take full width up to max-width */
+            margin-top: 40px; /* Margin from top */
+            margin-bottom: 40px; /* Margin from bottom */
+            padding: 30px 40px; /* More padding */
+            background-color: var(--card-bg-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary-dark-color);
+            margin-bottom: 25px;
+            font-weight: 700;
+            font-size: 1.8em;
+        }
+        
+        .intro-paragraph {
+            font-size: 1.1em;
+            color: var(--light-text-color);
+            margin-bottom: 30px;
+        }
+
+        .status-indicator-container {
+            margin-bottom: 30px;
+        }
+        .status-indicator {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px; /* Pill shape */
+            font-size: 1em;
+            font-weight: 500;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .status-connected {
+            background-color: var(--success-bg-color);
+            color: var(--success-text-color);
+             border: 1px solid var(--success-text-color);
+        }
+        .status-disconnected {
+            background-color: var(--error-bg-color);
+            color: var(--error-text-color);
+            border: 1px solid var(--error-text-color);
+        }
+
+
+        .instructions {
+            text-align: left;
+            margin-top: 20px;
+            padding: 25px;
+            background-color: #f9fafb; /* Slightly off-white */
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+        }
+
+        .instructions h2 {
+            color: var(--primary-color);
+            margin-top: 0;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--primary-color);
+            font-size: 1.3em;
+            font-weight: 500;
+        }
+
+        .instructions p {
+            margin-bottom: 15px;
+            color: var(--text-color); /* Darker for better readability */
+        }
+
+        .instructions ul {
+            margin-bottom: 15px;
+            padding-left: 25px; /* More indent */
+            list-style-type: none; /* Remove default */
+        }
+        .instructions ul li {
+            padding-left: 10px;
+            position: relative;
+            margin-bottom: 8px; /* Space between list items */
+        }
+        .instructions ul li::before {
+            content: "✔"; /* Checkmark */
+            color: var(--secondary-color); /* Green checkmark */
+            position: absolute;
+            left: -20px; /* Position before text */
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+
+<body>
+    <div class="container-wrapper">
+        <h1>Interviewee View</h1>
+        <p class="intro-paragraph">Thank you for participating in the interview. Please keep this page open.</p>
+
+        <div class="status-indicator-container">
+            <span class="status-indicator" id="connection-status">Connection Status: Disconnected</span>
+        </div>
+
+        <div class="instructions">
+            <h2>Instructions for the Best Experience</h2>
+            <p>To ensure accurate transcription and analysis during the interview, please follow these guidelines:</p>
+            <ul>
+                <li>Find a quiet place to minimize background noise.</li>
+                <li>Use a headset or a quality external microphone if possible.</li>
+                <li>Speak clearly at a natural pace and volume.</li>
+                <li>Try to avoid talking over the interviewer.</li>
+            </ul>
+            <p>Your audio is being processed to help facilitate the conversation. Your facial expressions and vocal tone might also be analyzed to provide real-time feedback to the interviewer. This data is used solely to aid the interview process during this session.</p>
+        </div>
+    </div> <!-- End of container-wrapper -->
+
+     <script>
+        let ws;
+        let isConnected = false;
+        const deviceType = 'Interviewee';
+
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws_ui`;
+            ws = new WebSocket(wsUrl);
+            const statusElement = document.getElementById('connection-status');
+
+            ws.onopen = () => {
+                console.log('WebSocket connection established for Interviewee UI');
+                isConnected = true;
+                updateConnectionStatus(statusElement, 'connected');
+                try {
+                    ws.send(JSON.stringify({ type: 'ui_type', payload: deviceType }));
+                    console.log(`Sent UI type (${deviceType})`);
+                } catch (e) {
+                    console.error("Failed to send initial UI type:", e);
+                }
+            };
+
+            ws.onmessage = (event) => {
+                 const data = JSON.parse(event.data);
+                 if (data.type === 'connection_status' && data.payload.device_type === deviceType) {
+                     updateConnectionStatus(statusElement, data.payload.status);
+                 }
+            };
+
+            ws.onclose = () => {
+                console.log('WebSocket connection closed for Interviewee UI');
+                isConnected = false;
+                updateConnectionStatus(statusElement, 'disconnected');
+                setTimeout(connectWebSocket, 3000); // Reconnect
+            };
+
+            ws.onerror = (error) => {
+                console.error('WebSocket error for Interviewee UI:', error);
+            };
+        }
+
+        function updateConnectionStatus(element, status) {
+             if (element) {
+                 element.textContent = `Your Connection: ${status.charAt(0).toUpperCase() + status.slice(1)}`;
+                 element.className = `status-indicator status-${status.toLowerCase()}`;
+             }
+         }
+        document.addEventListener('DOMContentLoaded', connectWebSocket);
+    </script>
+</body>
+</html>

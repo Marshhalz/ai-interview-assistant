@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interviewer - Interview Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            /* Streamlit-inspired color scheme */
+            --primary-color: #ff6b6b;
+            --primary-dark-color: #ff5252;
+            --secondary-color: #4ecdc4;
+            --accent-color: #ffe66d;
+            --danger-color: #ff6b6b;
+            --danger-dark-color: #ff5252;
+            --text-color: #262730;
+            --light-text-color: #8b949e;
+            --bg-color: #0e1117;
+            --card-bg-color: #262730;
+            --sidebar-bg: #1e2328;
+            --border-color: #30363d;
+            --error-bg-color: #472529;
+            --error-text-color: #f85149;
+            --success-bg-color: #164720;
+            --success-text-color: #3fb950;
+            --font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+            --border-radius: 0.5rem;
+            --box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: #fafafa;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        .main-header {
+            background: linear-gradient(135deg, var(--bg-color) 0%, var(--card-bg-color) 50%, var(--sidebar-bg) 100%);
+            border-bottom: 3px solid transparent;
+            border-image: linear-gradient(90deg, var(--primary-color), var(--secondary-color), var(--accent-color)) 1;
+            color: white;
+            padding: 1.5rem 2rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .main-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, 
+                rgba(255, 107, 107, 0.1) 0%, 
+                rgba(78, 205, 196, 0.1) 35%, 
+                rgba(255, 230, 109, 0.1) 70%, 
+                rgba(108, 92, 231, 0.1) 100%);
+            z-index: 1;
+        }
+
+        .main-header-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, #ffffff, #f8f9fa, #e9ecef);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-icon {
+            font-size: 2.5rem;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            animation: pulse 2s ease-in-out infinite;
+            transition: transform 0.3s ease;
+        }
+
+        .header-icon:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .header-subtitle {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 0.25rem;
+            font-weight: 500;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .container-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+            min-height: calc(100vh - 160px);
+        }
+
+        .sidebar {
+            background-color: var(--sidebar-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            height: fit-content;
+            position: sticky;
+            top: 2rem;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--box-shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .main-content .card {
+            background: var(--card-bg-color);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 0;
+            box-shadow: var(--box-shadow);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        h2 {
+            color: #fafafa;
+            margin-top: 0;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary-color);
+            margin-bottom: 1rem;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .card {
+            background: var(--card-bg-color);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--box-shadow);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .sidebar .card {
+            background: var(--card-bg-color);
+            border-radius: var(--border-radius);
+            padding: 1.25rem;
+            box-shadow: var(--box-shadow);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            margin: 0;
+        }
+
+        .sidebar .card h2 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fafafa;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .streamlit-button {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark-color));
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+        }
+
+        .streamlit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 107, 107, 0.4);
+        }
+
+        .streamlit-button:active {
+            transform: translateY(0);
+        }
+
+        .streamlit-button:disabled {
+            background: #4a5568;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .button-success {
+            background: linear-gradient(135deg, var(--secondary-color), #2d9687);
+            box-shadow: 0 4px 12px rgba(78, 205, 196, 0.3);
+        }
+
+        .button-success:hover {
+            box-shadow: 0 6px 16px rgba(78, 205, 196, 0.4);
+        }
+
+        .button-danger {
+            background: linear-gradient(135deg, var(--danger-color), var(--danger-dark-color));
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+        }
+
+        .button-danger:hover {
+            box-shadow: 0 6px 16px rgba(255, 107, 107, 0.4);
+        }
+
+        .dev-mode-button {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            box-shadow: 0 4px 12px rgba(108, 92, 231, 0.3);
+            width: 100%;
+            padding: 0.75rem 1.25rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .dev-mode-button:hover {
+            box-shadow: 0 6px 16px rgba(108, 92, 231, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .dev-mode-button.active {
+            background: linear-gradient(135deg, #e17055, #d63031);
+            box-shadow: 0 4px 12px rgba(225, 112, 85, 0.3);
+        }
+
+        .dev-mode-button.active:hover {
+            box-shadow: 0 6px 16px rgba(225, 112, 85, 0.4);
+        }
+
+        .interview-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.1), rgba(78, 205, 196, 0.1));
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--box-shadow);
+        }
+
+        .interview-controls button {
+            font-size: 1.1rem;
+            padding: 1.25rem 2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .interview-controls button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .interview-controls button:hover::before {
+            left: 100%;
+        }
+
+        .interview-controls .button-success {
+            background: linear-gradient(135deg, #00b894, #00a085);
+            box-shadow: 0 6px 20px rgba(0, 184, 148, 0.4);
+            border: 2px solid transparent;
+        }
+
+        .interview-controls .button-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 184, 148, 0.6);
+            border-color: rgba(0, 184, 148, 0.3);
+        }
+
+        .interview-controls .button-danger {
+            background: linear-gradient(135deg, #e17055, #d63031);
+            box-shadow: 0 6px 20px rgba(225, 112, 85, 0.4);
+            border: 2px solid transparent;
+        }
+
+        .interview-controls .button-danger:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(225, 112, 85, 0.6);
+            border-color: rgba(225, 112, 85, 0.3);
+        }
+
+        .interview-controls button:disabled {
+            background: linear-gradient(135deg, #4a5568, #2d3748);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            opacity: 0.6;
+        }
+
+        .interview-controls button:disabled::before {
+            display: none;
+        }
+
+        .interview-status-text {
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--light-text-color);
+            margin-top: 0.5rem;
+            font-weight: 500;
+        }
+
+        .controls-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .control-row {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            padding: 1rem;
+            background-color: rgba(38, 39, 48, 0.5);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(5px);
+        }
+
+        .control-row:first-child {
+            background: linear-gradient(135deg, rgba(78, 205, 196, 0.1), rgba(255, 107, 107, 0.1));
+        }
+
+        .connection-status {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .status-indicator {
+            padding: 0.6rem 1rem;
+            border-radius: var(--border-radius);
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-align: center;
+            border: 1px solid transparent;
+        }
+
+        .status-connected {
+            background: linear-gradient(135deg, rgba(78, 205, 196, 0.2), rgba(78, 205, 196, 0.1));
+            color: var(--secondary-color);
+            border-color: rgba(78, 205, 196, 0.3);
+        }
+
+        .status-disconnected {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.2), rgba(255, 107, 107, 0.1));
+            color: var(--primary-color);
+            border-color: rgba(255, 107, 107, 0.3);
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            background: rgba(38, 39, 48, 0.3);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+        }
+
+        .control-group label {
+            font-weight: 600;
+            color: #fafafa;
+            font-size: 0.9rem;
+        }
+
+        .control-group input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            accent-color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input[type="checkbox"] {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            position: absolute;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #4a5568, #2d3748);
+            border: 2px solid var(--border-color);
+            border-radius: 24px;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 2px;
+            top: 2px;
+            background: linear-gradient(135deg, #e2e8f0, #cbd5e0);
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background: linear-gradient(135deg, var(--secondary-color), #2d9687);
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 8px rgba(78, 205, 196, 0.3);
+        }
+
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+            background: linear-gradient(135deg, #ffffff, #f7fafc);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+        }
+
+        .toggle-switch input:disabled + .toggle-slider {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: linear-gradient(135deg, #2d3748, #1a202c);
+            border-color: #4a5568;
+        }
+
+        .toggle-switch input:disabled + .toggle-slider:before {
+            background: linear-gradient(135deg, #718096, #4a5568);
+        }
+
+        .toggle-switch:hover input:not(:disabled) + .toggle-slider {
+            box-shadow: 0 0 12px rgba(78, 205, 196, 0.2);
+        }
+
+        .suggestion-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            width: 100%;
+        }
+
+        .suggestion-input-group input[type="text"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 0.95rem;
+            background-color: rgba(38, 39, 48, 0.5);
+            color: #fafafa;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        .suggestion-input-group input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2);
+            background-color: var(--sidebar-bg);
+        }
+
+        .suggestion-input-group input[type="text"]::placeholder {
+            color: var(--light-text-color);
+            opacity: 0.8;
+        }
+
+        .suggestion-input-group button {
+            width: 100%;
+            align-self: stretch;
+            font-size: 0.9rem;
+            padding: 0.75rem 1.25rem;
+        }
+
+        .emotion-chart-container {
+            background: var(--card-bg-color);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--box-shadow);
+            height: 400px;
+            position: relative;
+        }
+
+        .emotion-chart-container canvas {
+            max-height: 300px !important;
+        }
+
+        .live-emotion-display {
+            position: absolute;
+            top: 5px;
+            right: 20px;
+            display: flex;
+            gap: 0.75rem;
+            z-index: 10;
+        }
+
+        .emotion-type {
+            background: rgba(38, 39, 48, 0.95);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 0.75rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            min-width: 120px;
+        }
+
+        .emotion-value {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .emotion-emoji {
+            font-size: 1.5rem;
+            min-width: 24px;
+            text-align: center;
+        }
+
+        .emotion-text {
+            font-size: 0.85rem;
+            color: #fafafa;
+            font-weight: 500;
+            text-transform: capitalize;
+        }
+
+        .dev-section {
+            display: none;
+        }
+
+        .dev-section.active {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            animation: fadeIn 0.3s ease-in;
+            margin-top: 1.5rem;
+        }
+
+        .dev-section .card {
+            background: var(--card-bg-color);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--box-shadow);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .transcript-container {
+            max-height: 350px;
+            overflow-y: auto;
+            padding: 1rem;
+            background-color: var(--sidebar-bg);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+        }
+
+        .transcript {
+            padding: 0.75rem 1rem;
+            margin: 0.5rem 0;
+            border-radius: var(--border-radius);
+            line-height: 1.5;
+            position: relative;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .transcript strong {
+            font-weight: 600;
+        }
+
+        .transcript span.timestamp {
+            font-size: 0.8rem;
+            color: var(--light-text-color);
+            margin-left: 0.5rem;
+        }
+
+        .transcript.Interviewer {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.1), rgba(255, 107, 107, 0.05));
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .transcript.Interviewer strong {
+            color: var(--primary-color);
+        }
+
+        .transcript.Interviewee {
+            background: linear-gradient(135deg, rgba(78, 205, 196, 0.1), rgba(78, 205, 196, 0.05));
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .transcript.Interviewee strong {
+            color: var(--secondary-color);
+        }
+
+        .question-group {
+            background: linear-gradient(135deg, rgba(255, 230, 109, 0.1), rgba(255, 230, 109, 0.05));
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--accent-color);
+            border: 1px solid var(--border-color);
+        }
+
+        #evaluation-card {
+            border-left: 5px solid var(--accent-color);
+        }
+
+        #real-time-evaluation-list {
+            max-height: 280px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        #real-time-evaluation-list p:first-child {
+            color: var(--light-text-color);
+            font-style: italic;
+        }
+
+        .evaluation-entry {
+            background: linear-gradient(135deg, rgba(255, 230, 109, 0.1), rgba(255, 230, 109, 0.05));
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-color);
+            border-radius: var(--border-radius);
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.75rem;
+            font-style: normal;
+            color: #fafafa;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .evaluation-timestamp {
+            font-size: 0.8rem;
+            color: var(--accent-color);
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .evaluation-text {
+            white-space: pre-line;
+            line-height: 1.5;
+        }
+
+        .dig-deeper-btn {
+            background: linear-gradient(135deg, var(--accent-color), #e6d136);
+            font-size: 0.8rem;
+            padding: 0.25rem 0.75rem;
+            margin-top: 0.75rem;
+            border-radius: 1rem;
+            border: none;
+            color: var(--text-color);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .dig-deeper-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(255, 230, 109, 0.3);
+        }
+
+        #generated-questions-card .card-content {
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .generated-question-set {
+            border-left: 4px solid var(--secondary-color);
+            background: linear-gradient(135deg, rgba(78, 205, 196, 0.1), rgba(78, 205, 196, 0.05));
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+        }
+
+        .generated-question-set p {
+            white-space: pre-line;
+            line-height: 1.7;
+            margin: 0;
+            color: #fafafa;
+        }
+
+        .generation-meta {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--secondary-color);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .generation-meta .type-periodic {
+            color: var(--secondary-color);
+        }
+
+        .generation-meta .type-digdeeper {
+            color: var(--accent-color);
+            font-weight: 700;
+        }
+
+        .log {
+            background-color: #0d1117;
+            color: #e6edf3;
+            font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+            font-size: 0.85rem;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+        }
+
+        .log div {
+            padding: 0.25rem 0;
+            border-bottom: 1px solid #21262d;
+        }
+
+        .log div:last-child {
+            border-bottom: none;
+        }
+
+        #topic-tracker-card .card-content {
+            max-height: 280px;
+            overflow-y: auto;
+            padding-right: 10px;
+            margin-bottom: 1rem;
+        }
+
+        #topic-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        #topic-list li {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            background-color: rgba(38, 39, 48, 0.3);
+        }
+
+        #topic-list li:last-child {
+            border-bottom: none;
+        }
+
+        #topic-list li:hover {
+            background-color: rgba(255, 107, 107, 0.1);
+            transform: translateX(2px);
+        }
+
+        #topic-list li input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 0.75rem;
+            accent-color: var(--secondary-color);
+            pointer-events: none;
+        }
+
+        #topic-list li.covered {
+            background-color: rgba(78, 205, 196, 0.1);
+        }
+
+        #topic-list li.covered span {
+            text-decoration: line-through;
+            color: var(--light-text-color);
+        }
+
+        #topic-list li.covered:hover {
+            background-color: rgba(78, 205, 196, 0.15);
+        }
+
+        .topic-remove-btn {
+            margin-left: auto;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--light-text-color);
+            cursor: pointer;
+            padding: 0.25rem 0.5rem;
+            transition: color 0.2s;
+        }
+
+        .topic-remove-btn:hover {
+            color: var(--danger-color);
+        }
+
+        #add-topic-form {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 1rem;
+            width: 100%;
+        }
+
+        #add-topic-form input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            background-color: rgba(38, 39, 48, 0.5);
+            color: #fafafa;
+            box-sizing: border-box;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        #add-topic-form input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2);
+            background-color: var(--sidebar-bg);
+        }
+
+        #add-topic-form input::placeholder {
+            color: var(--light-text-color);
+            opacity: 0.8;
+        }
+
+        #add-topic-form button {
+            width: 100%;
+            padding: 0.75rem 1.25rem;
+            align-self: stretch;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 1200px) {
+            .container-wrapper {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                padding: 1rem;
+            }
+
+            .sidebar {
+                position: static;
+                order: 2;
+                padding: 1rem;
+            }
+
+            .controls-grid {
+                gap: 0.75rem;
+            }
+
+            .control-row {
+                padding: 0.75rem;
+            }
+
+            .connection-status {
+                gap: 0.5rem;
+            }
+
+            .status-indicator {
+                font-size: 0.8rem;
+                padding: 0.5rem 0.75rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-header {
+                padding: 1rem;
+            }
+
+            .main-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .header-icon {
+                font-size: 2rem;
+            }
+
+            .header-subtitle {
+                font-size: 0.8rem;
+            }
+
+            .main-header-content {
+                flex-direction: column;
+                gap: 0.5rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-header">
+        <div class="main-header-content">
+            <div class="header-icon">🎯</div>
+            <div>
+                <h1>AI Interview Assistant</h1>
+                <div class="header-subtitle">Interviewer Dashboard</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-wrapper">
+        <div class="sidebar">
+            <div class="interview-controls">
+                <button id="start-interview-btn" class="streamlit-button button-success">
+                    ▶️ Start Interview
+                </button>
+                <button id="end-interview-btn" class="streamlit-button button-danger" disabled>
+                    ⏹️ End Interview
+                </button>
+                <div class="interview-status-text" id="interview-status-text">
+                    Ready to start interview
+                </div>
+            </div>
+
+            <div class="controls-grid">
+                <div class="control-row">
+                    <div class="connection-status">
+                        <span class="status-indicator" id="interviewer-status">Interviewer: Disconnected</span>
+                        <span class="status-indicator" id="interviewee-status">Interviewee: Disconnected</span>
+                    </div>
+                </div>
+
+                <div class="control-row">
+                    <div class="control-group">
+                        <label for="emotion-toggle">🧠 Emotion Analysis:</label>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="emotion-toggle" checked>
+                            <span class="toggle-slider"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-row">
+                    <button id="dev-mode-btn" class="streamlit-button dev-mode-button">🔧 Developer Mode</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>💬 Suggest Question</h2>
+                <div class="suggestion-input-group">
+                    <input type="text" id="suggestion-text" placeholder="Type your suggested question here...">
+                    <button id="send-suggestion" class="streamlit-button">Send</button>
+                </div>
+            </div>
+
+            <div id="topic-tracker-card" class="card">
+                <h2>📋 Topic Coverage Tracker</h2>
+                <div class="card-content">
+                    <ul id="topic-list">
+                        <!-- Topics will be dynamically inserted here -->
+                    </ul>
+                </div>
+                <form id="add-topic-form" action="javascript:void(0);">
+                    <input type="text" id="new-topic-input" placeholder="Add a custom topic...">
+                    <button type="submit" class="streamlit-button">Add</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Emotion Chart - Always Visible -->
+            <div class="emotion-chart-container">
+                <h2>📈 Real-time Emotion Analysis <span style="font-size: 0.8em; color: var(--light-text-color);">(1 
+                        second intervals - 60 second window)</span></h2>
+                <div class="live-emotion-display">
+                    <div class="emotion-type">
+                        <div class="emotion-value">
+                            <span class="emotion-emoji" id="facial-emotion-emoji">😐</span>
+                            <span class="emotion-text" id="facial-emotion-text">neutral</span>
+                        </div>
+                    </div>
+                    <div class="emotion-type">
+                        <div class="emotion-value">
+                            <span class="emotion-emoji" id="audio-emotion-emoji">🔊😐</span>
+                            <span class="emotion-text" id="audio-emotion-text">neutral</span>
+                        </div>
+                    </div>
+                </div>
+                <canvas id="emotionChart"></canvas>
+            </div>
+
+            <!-- Generated Questions - Always Visible -->
+            <div id="generated-questions-card" class="card">
+                <h2>💡 AI-Generated Questions</h2>
+                <div id="generated-questions" class="card-content">
+                    <p>Interview not started.</p>
+                </div>
+            </div>
+
+            <!-- Real-time Evaluation - Always Visible -->
+            <div id="evaluation-card" class="card">
+                <h2>⚡ Real-time Evaluation</h2>
+                <div id="real-time-evaluation-list">
+                    <p>Interview not started.</p>
+                </div>
+            </div>
+
+            <!-- Developer Mode Sections - Hidden by default -->
+            <div id="dev-sections" class="dev-section">
+                <div class="card">
+                    <h2>📝 Live Transcription</h2>
+                    <div id="transcript-container" class="transcript-container"></div>
+                </div>
+
+                <div class="card">
+                    <h2>❓ Question Groups</h2>
+                    <div id="grouped-questions">
+                        <p>Interview not started.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>🖥️ Server Logs</h2>
+                    <div id="server-log" class="log"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Chart.js setup for emotion tracking
+        let emotionChart;
+        let emotionData = {
+            datasets: [
+                {
+                    label: 'Positive',
+                    data: [], // Will store {x: position, y: value} objects
+                    borderColor: '#4ecdc4',
+                    backgroundColor: 'rgba(78, 205, 196, 0.15)',
+                    borderWidth: 2.5, // Slightly thinner for smoother look
+                    tension: 0.2, // More smoothing for less cramped appearance
+                    fill: true,
+                    pointRadius: 0, // No points for smooth scrolling effect
+                    pointHoverRadius: 0 // No hover effect for cleaner look
+                },
+                {
+                    label: 'Negative',
+                    data: [], // Will store {x: position, y: value} objects
+                    borderColor: '#ff6b6b',
+                    backgroundColor: 'rgba(255, 107, 107, 0.15)',
+                    borderWidth: 2.5, // Slightly thinner
+                    tension: 0.2, // More smoothing
+                    fill: true,
+                    pointRadius: 0,
+                    pointHoverRadius: 0
+                },
+                {
+                    label: 'Neutral',
+                    data: [], // Will store {x: position, y: value} objects
+                    borderColor: '#ffe66d',
+                    backgroundColor: 'rgba(255, 230, 109, 0.15)',
+                    borderWidth: 2.5, // Slightly thinner
+                    tension: 0.2, // More smoothing
+                    fill: true,
+                    pointRadius: 0,
+                    pointHoverRadius: 0
+                }
+            ]
+        };
+
+        function initializeEmotionChart() {
+            const ctx = document.getElementById('emotionChart').getContext('2d');
+            emotionChart = new Chart(ctx, {
+                type: 'line',
+                data: emotionData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 0 // Disable animation for smooth real-time scrolling
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#fafafa',
+                                font: {
+                                    family: 'Source Sans Pro',
+                                    size: 12
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            min: 0,
+                            max: 59, // Always show exactly 60 data points (0-59) for better spacing
+                            display: false, // Hide x-axis labels for smooth scrolling effect
+                            grid: {
+                                display: false
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            max: 1,
+                            ticks: {
+                                color: '#8b949e',
+                                callback: function (value) {
+                                    return (value * 100).toFixed(0) + '%';
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(139, 148, 158, 0.1)'
+                            }
+                        }
+                    },
+                    elements: {
+                        point: {
+                            radius: 3,
+                            hoverRadius: 6
+                        }
+                    }
+                }
+            });
+        }
+
+        // Live emotion tracking variables
+        let currentEmotionData = { positive: 0, negative: 0, neutral: 1 };
+        let emotionUpdateInterval;
+        let lastEmotionUpdate = Date.now();
+        let currentFacialEmotion = 'neutral';
+        let currentAudioEmotion = 'audio_neutral';
+
+        // Developer mode data storage - always capture regardless of mode state
+        let capturedTranscripts = [];
+        let capturedQuestionGroups = [];
+        let capturedServerLogs = [];
+
+        // Enhanced emoji map for live display
+        const emotionEmojiMap = {
+            'happy': '😀', 'sad': '😢', 'angry': '😠', 'surprise': '😲', 'fear': '😨',
+            'disgust': '🤢', 'neutral': '😐', 'positive': '😊', 'negative': '😞',
+            'audio_neutral': '🔊😐', 'audio_positive': '🔊😊', 'audio_negative': '🔊😞', 'unknown': '❓'
+        };
+
+        function updateLiveEmotionDisplay() {
+            // Update facial emotion display
+            const facialEmojiElement = document.getElementById('facial-emotion-emoji');
+            const facialTextElement = document.getElementById('facial-emotion-text');
+            if (facialEmojiElement && facialTextElement) {
+                facialEmojiElement.textContent = emotionEmojiMap[currentFacialEmotion] || emotionEmojiMap['unknown'];
+                facialTextElement.textContent = currentFacialEmotion.replace('_', ' ');
+            }
+
+            // Update audio emotion display
+            const audioEmojiElement = document.getElementById('audio-emotion-emoji');
+            const audioTextElement = document.getElementById('audio-emotion-text');
+            if (audioEmojiElement && audioTextElement) {
+                audioEmojiElement.textContent = emotionEmojiMap[currentAudioEmotion] || emotionEmojiMap['unknown'];
+                audioTextElement.textContent = currentAudioEmotion.replace('audio_', '').replace('_', ' ');
+            }
+        }
+
+        function updateEmotionChart(label, timestamp) {
+            // Update current emotion state based on detection
+            lastEmotionUpdate = Date.now();
+
+            // Determine if this is audio or facial emotion based on label
+            const isAudioEmotion = label.toLowerCase().includes('audio_');
+            
+            if (isAudioEmotion) {
+                currentAudioEmotion = label.toLowerCase();
+            } else {
+                currentFacialEmotion = label.toLowerCase();
+            }
+
+            // Update live emotion display
+            updateLiveEmotionDisplay();
+
+            if (label.toLowerCase().includes('positive') || label.toLowerCase().includes('happy')) {
+                currentEmotionData.positive = 0.8 + Math.random() * 0.2;
+                currentEmotionData.negative = Math.random() * 0.2;
+                currentEmotionData.neutral = Math.random() * 0.3;
+            } else if (label.toLowerCase().includes('negative') || label.toLowerCase().includes('sad') || label.toLowerCase().includes('angry')) {
+                currentEmotionData.negative = 0.8 + Math.random() * 0.2;
+                currentEmotionData.positive = Math.random() * 0.2;
+                currentEmotionData.neutral = Math.random() * 0.3;
+            } else {
+                currentEmotionData.neutral = 0.7 + Math.random() * 0.3;
+                currentEmotionData.positive = Math.random() * 0.3;
+                currentEmotionData.negative = Math.random() * 0.3;
+            }
+        }
+
+        function addEmotionDataPoint() {
+            // Only add data points if emotion analysis is enabled
+            if (!emotionAnalysisEnabled) {
+                return;
+            }
+            
+            const maxDataPoints = 60; // Show 1 minute of data (60 points at 1-second intervals) for better spacing
+            
+            // Shift all existing data points one position to the left (Task Manager style)
+            emotionData.datasets.forEach(dataset => {
+                // Move all existing points one position left
+                for (let i = 0; i < dataset.data.length; i++) {
+                    if (dataset.data[i].x > 0) {
+                        dataset.data[i].x -= 1;
+                    }
+                }
+                // Remove points that have scrolled off the left edge
+                dataset.data = dataset.data.filter(point => point.x >= 0);
+            });
+
+            // Add new data points at the rightmost position (x = 59)
+            emotionData.datasets[0].data.push({ x: 59, y: currentEmotionData.positive });
+            emotionData.datasets[1].data.push({ x: 59, y: currentEmotionData.negative });
+            emotionData.datasets[2].data.push({ x: 59, y: currentEmotionData.neutral });
+
+            // Gradually decay emotions towards neutral if no recent updates
+            const timeSinceLastUpdate = Date.now() - lastEmotionUpdate;
+            if (timeSinceLastUpdate > 10000) { // 10 seconds (faster decay for 1-second updates)
+                const decayFactor = 0.995;
+                currentEmotionData.positive *= decayFactor;
+                currentEmotionData.negative *= decayFactor;
+                currentEmotionData.neutral = Math.min(1, currentEmotionData.neutral + 0.005);
+            }
+
+            // Update chart without animation for smooth scrolling
+            emotionChart.update('none');
+        }
+
+        function startEmotionTracking() {
+            // Only start tracking if emotion analysis is enabled
+            if (!emotionAnalysisEnabled) {
+                return;
+            }
+            
+            if (emotionUpdateInterval) {
+                clearInterval(emotionUpdateInterval);
+            }
+            // Update chart every 1 second (like Task Manager)
+            emotionUpdateInterval = setInterval(addEmotionDataPoint, 1000);
+            // Add initial data point
+            addEmotionDataPoint();
+            // Initialize live emotion display
+            updateLiveEmotionDisplay();
+        }
+
+        function stopEmotionTracking() {
+            if (emotionUpdateInterval) {
+                clearInterval(emotionUpdateInterval);
+                emotionUpdateInterval = null;
+            }
+        }
+
+        // Developer mode toggle
+        const devModeBtn = document.getElementById('dev-mode-btn');
+        const devSections = document.getElementById('dev-sections');
+        let devModeActive = false;
+
+        devModeBtn.addEventListener('click', function () {
+            devModeActive = !devModeActive;
+            if (devModeActive) {
+                devSections.classList.add('active');
+                devModeBtn.textContent = '🔧 Hide Developer Mode';
+                devModeBtn.classList.add('active');
+                
+                // Populate with all captured data when enabling dev mode
+                populateDevModeData();
+            } else {
+                devSections.classList.remove('active');
+                devModeBtn.textContent = '🔧 Developer Mode';
+                devModeBtn.classList.remove('active');
+            }
+        });
+
+        function populateDevModeData() {
+            // Populate transcripts
+            const transcriptContainer = document.getElementById('transcript-container');
+            transcriptContainer.innerHTML = '';
+            capturedTranscripts.forEach(transcript => {
+                const div = document.createElement('div');
+                div.className = `transcript ${transcript.deviceType}`;
+                div.innerHTML = `<strong>${escapeHTML(transcript.deviceType)}:</strong> ${escapeHTML(transcript.text)} <span class="timestamp">[${escapeHTML(transcript.timestamp)}]</span>`;
+                transcriptContainer.appendChild(div);
+            });
+            if (capturedTranscripts.length > 0) {
+                transcriptContainer.scrollTop = transcriptContainer.scrollHeight;
+            }
+
+            // Populate question groups
+            updateQuestionGroups(capturedQuestionGroups);
+
+            // Populate server logs
+            const serverLog = document.getElementById('server-log');
+            serverLog.innerHTML = '';
+            capturedServerLogs.forEach(log => {
+                const entry = document.createElement('div');
+                entry.textContent = log;
+                serverLog.appendChild(entry);
+            });
+        }
+
+        const topicList = document.getElementById('topic-list');
+        const addTopicForm = document.getElementById('add-topic-form');
+        const newTopicInput = document.getElementById('new-topic-input');
+        let ws;
+        let isConnected = false;
+        let interviewActive = false;
+        const emojiMap = {
+            'happy': '😀', 'sad': '😢', 'angry': '😠', 'surprise': '😲', 'fear': '😨',
+            'disgust': '🤢', 'neutral': '😐', 'positive': '😊', 'negative': '😞',
+            'audio_neutral': '🔊😐', 'audio_positive': '🔊😊', 'audio_negative': '🔊😞', 'unknown': '❓'
+        };
+        const emotionToggle = document.getElementById('emotion-toggle');
+        let emotionAnalysisEnabled = emotionToggle.checked;
+        const suggestionInput = document.getElementById('suggestion-text');
+        const sendSuggestionButton = document.getElementById('send-suggestion');
+        const startInterviewButton = document.getElementById('start-interview-btn');
+        const endInterviewButton = document.getElementById('end-interview-btn');
+
+
+        addTopicForm.addEventListener('submit', handleAddTopic);
+
+        function setButtonStates() {
+            const statusText = document.getElementById('interview-status-text');
+            startInterviewButton.disabled = interviewActive;
+            endInterviewButton.disabled = !interviewActive;
+            suggestionInput.disabled = !interviewActive;
+            sendSuggestionButton.disabled = !interviewActive;
+            emotionToggle.disabled = !interviewActive;
+            
+            // Update status text
+            if (interviewActive) {
+                statusText.textContent = 'Interview in progress...';
+                statusText.style.color = 'var(--secondary-color)';
+            } else {
+                statusText.textContent = 'Ready to start interview';
+                statusText.style.color = 'var(--light-text-color)';
+            }
+            
+            if (!interviewActive) {
+                // Clear captured data when interview ends
+                capturedTranscripts = [];
+                capturedQuestionGroups = [];
+                capturedServerLogs = [];
+                
+                if (devModeActive) {
+                    document.getElementById('transcript-container').innerHTML = '';
+                    document.getElementById('grouped-questions').innerHTML = '<p>Interview not started.</p>';
+                    document.getElementById('server-log').innerHTML = '';
+                }
+                document.getElementById('real-time-evaluation-list').innerHTML = '<p>Interview not started.</p>';
+                document.getElementById('generated-questions').innerHTML = '<p>Interview not started.</p>';
+
+                // Reset emotion chart and stop live tracking
+                emotionData.datasets.forEach(dataset => dataset.data = []);
+                currentEmotionData = { positive: 0, negative: 0, neutral: 1 };
+                currentFacialEmotion = 'neutral';
+                currentAudioEmotion = 'audio_neutral';
+                if (emotionChart) {
+                    emotionChart.update();
+                }
+                updateLiveEmotionDisplay();
+                stopEmotionTracking();
+            } else {
+                // Start live emotion tracking when interview begins
+                startEmotionTracking();
+            }
+        }
+
+        startInterviewButton.addEventListener('click', function () {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'start_interview' }));
+                console.log("Attempting to start interview...");
+                
+                // Capture this log message
+                const logMessage = `[${new Date().toLocaleTimeString()}] Attempting to start interview...`;
+                capturedServerLogs.unshift(logMessage);
+                
+                if (devModeActive) addServerLog("Attempting to start interview...");
+            } else {
+                console.log("WebSocket not connected. Cannot start interview.");
+                
+                // Capture this log message
+                const logMessage = `[${new Date().toLocaleTimeString()}] WebSocket not connected. Cannot start interview.`;
+                capturedServerLogs.unshift(logMessage);
+                
+                if (devModeActive) addServerLog("WebSocket not connected. Cannot start interview.");
+            }
+        });
+
+        endInterviewButton.addEventListener('click', function () {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'end_interview' }));
+                console.log("Attempting to end interview and generate report...");
+                
+                // Capture this log message
+                const logMessage = `[${new Date().toLocaleTimeString()}] Attempting to end interview and generate report...`;
+                capturedServerLogs.unshift(logMessage);
+                
+                if (devModeActive) addServerLog("Attempting to end interview and generate report...");
+            } else {
+                console.log("WebSocket not connected. Cannot end interview.");
+                
+                // Capture this log message
+                const logMessage = `[${new Date().toLocaleTimeString()}] WebSocket not connected. Cannot end interview.`;
+                capturedServerLogs.unshift(logMessage);
+                
+                if (devModeActive) addServerLog("WebSocket not connected. Cannot end interview.");
+            }
+        });
+
+        sendSuggestionButton.addEventListener('click', function () {
+            const text = suggestionInput.value;
+            if (text.trim() && ws && ws.readyState === WebSocket.OPEN && interviewActive) {
+                ws.send(JSON.stringify({ type: 'interviewer_suggestion', payload: text }));
+                suggestionInput.value = '';
+            }
+        });
+
+        emotionToggle.addEventListener('change', function () {
+            emotionAnalysisEnabled = this.checked;
+            
+            // Clear chart and stop tracking when turning off emotion analysis
+            if (!emotionAnalysisEnabled) {
+                // Stop the emotion tracking interval completely
+                stopEmotionTracking();
+                
+                // Clear all chart datasets completely
+                emotionData.datasets.forEach(dataset => {
+                    dataset.data = [];
+                });
+                
+                // Reset emotion state to neutral
+                currentEmotionData = { positive: 0, negative: 0, neutral: 1 };
+                currentFacialEmotion = 'neutral';
+                currentAudioEmotion = 'audio_neutral';
+                
+                // Force chart update to show empty state
+                if (emotionChart) {
+                    emotionChart.update('none'); // 'none' disables animation for immediate update
+                }
+                
+                // Update live emotion display to neutral
+                updateLiveEmotionDisplay();
+                
+                console.log('Emotion analysis disabled - chart cleared, tracking stopped');
+            } else if (interviewActive) {
+                // Restart emotion tracking when turning on emotion analysis during active interview
+                startEmotionTracking();
+                console.log('Emotion analysis enabled - tracking restarted');
+            }
+            
+            if (interviewActive && ws && ws.readyState === WebSocket.OPEN) {
+                try {
+                    ws.send(JSON.stringify({ type: 'set_emotion_analysis', payload: emotionAnalysisEnabled }));
+                    console.log(`Interviewee state analysis ${emotionAnalysisEnabled ? 'enabled' : 'disabled'}`);
+                    
+                    // Capture this log message
+                    const logMessage = `[${new Date().toLocaleTimeString()}] Interviewee state analysis ${emotionAnalysisEnabled ? 'enabled' : 'disabled'}`;
+                    capturedServerLogs.unshift(logMessage);
+                    
+                    if (devModeActive) addServerLog(`Interviewee state analysis ${emotionAnalysisEnabled ? 'enabled' : 'disabled'}`);
+                } catch (e) {
+                    console.log("Failed to send preference");
+                    
+                    // Capture this log message
+                    const logMessage = `[${new Date().toLocaleTimeString()}] Failed to send preference`;
+                    capturedServerLogs.unshift(logMessage);
+                    
+                    if (devModeActive) addServerLog("Failed to send preference");
+                }
+            }
+        });
+
+        // Add click handler for the toggle slider to ensure it works
+        const toggleSlider = document.querySelector('.toggle-slider');
+        if (toggleSlider) {
+            toggleSlider.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (!emotionToggle.disabled) {
+                    emotionToggle.checked = !emotionToggle.checked;
+                    emotionToggle.dispatchEvent(new Event('change'));
+                }
+            });
+        }
+
+        function requestFollowUp(evalId) {
+            if (ws && ws.readyState === WebSocket.OPEN && interviewActive) {
+                console.log(`Requesting follow-up for evaluation ID: ${evalId}`);
+                
+                // Capture this log message
+                const logMessage = `[${new Date().toLocaleTimeString()}] Requesting follow-up for evaluation ID: ${evalId}`;
+                capturedServerLogs.unshift(logMessage);
+                
+                if (devModeActive) addServerLog(`Requesting follow-up for evaluation ID: ${evalId}`);
+                ws.send(JSON.stringify({ type: 'dig_deeper', payload: evalId }));
+            } else {
+                console.log("Cannot request follow-up: Interview not active or WebSocket not connected.");
+                
+                // Capture this log message
+                const logMessage = `[${new Date().toLocaleTimeString()}] Cannot request follow-up: Interview not active or WebSocket not connected.`;
+                capturedServerLogs.unshift(logMessage);
+                
+                if (devModeActive) addServerLog("Cannot request follow-up: Interview not active or WebSocket not connected.");
+            }
+        }
+
+        function handleTopicUpdate(action, topic, isCovered = false) {
+            if (ws && ws.readyState === WebSocket.OPEN && interviewActive) {
+                ws.send(JSON.stringify({
+                    type: 'update_topic_list',
+                    payload: { action, topic, covered: isCovered }
+                }));
+            }
+        }
+
+        function handleAddTopic(event) {
+            event.preventDefault();
+            const topicText = newTopicInput.value.trim();
+            if (topicText) {
+                handleTopicUpdate('add', topicText);
+                newTopicInput.value = '';
+            }
+        }
+
+        function renderTopicTracker(topicsData) {
+            topicList.innerHTML = ''; // Clear existing list
+
+            const isDict = !Array.isArray(topicsData) && typeof topicsData === 'object';
+            const topics = isDict ? Object.keys(topicsData) : topicsData;
+
+            if (topics.length === 0) {
+                const li = document.createElement('li');
+                li.textContent = 'No topics defined. Add one below.';
+                li.style.cursor = 'default';
+                topicList.appendChild(li);
+                return;
+            }
+
+            topics.forEach(topic => {
+                const isCovered = isDict ? topicsData[topic] : false;
+                const li = document.createElement('li');
+                li.dataset.topic = topic;
+                li.className = isCovered ? 'covered' : '';
+
+                li.innerHTML = `
+            <input type="checkbox" ${isCovered ? 'checked' : ''}>
+            <span>${escapeHTML(topic)}</span>
+            <button class="topic-remove-btn" title="Remove topic">×</button>
+        `;
+
+                li.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('topic-remove-btn')) return;
+                    const currentStatus = li.classList.contains('covered');
+                    handleTopicUpdate('toggle', topic, !currentStatus);
+                });
+
+                li.querySelector('.topic-remove-btn').addEventListener('click', (e) => {
+                    e.stopPropagation(); // Prevent the li click handler from firing
+                    handleTopicUpdate('remove', topic);
+                });
+
+                topicList.appendChild(li);
+            });
+        }
+
+
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws_ui`;
+            ws = new WebSocket(wsUrl);
+
+            ws.onopen = () => {
+                isConnected = true;
+                console.log('Connected to server');
+                
+                // Capture this log message
+                const logMessage = `[${new Date().toLocaleTimeString()}] Connected to server`;
+                capturedServerLogs.unshift(logMessage);
+                
+                if (devModeActive) addServerLog('Connected to server');
+                emotionAnalysisEnabled = emotionToggle.checked;
+                try {
+                    ws.send(JSON.stringify({ type: 'ui_type', payload: 'Interviewer' }));
+                    console.log('Sent UI type (Interviewer)');
+                    
+                    // Capture this log message
+                    const sentLogMessage = `[${new Date().toLocaleTimeString()}] Sent UI type (Interviewer)`;
+                    capturedServerLogs.unshift(sentLogMessage);
+                    
+                    if (devModeActive) addServerLog('Sent UI type (Interviewer)');
+                    ws.send(JSON.stringify({ type: 'get_interview_status' }));
+                } catch (e) { console.error(e) }
+            };
+
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                handleMessage(data);
+            };
+
+            ws.onclose = () => {
+                isConnected = false;
+                interviewActive = false;
+                console.log('Disconnected from server');
+                
+                // Capture this log message
+                const logMessage = `[${new Date().toLocaleTimeString()}] Disconnected from server`;
+                capturedServerLogs.unshift(logMessage);
+                
+                if (devModeActive) addServerLog('Disconnected from server');
+                updateConnectionStatus('Interviewer', 'disconnected');
+                updateConnectionStatus('Interviewee', 'disconnected');
+                setButtonStates();
+                setTimeout(connectWebSocket, 3000);
+            };
+            ws.onerror = (error) => { console.error('WebSocket Error:', error); };
+        }
+
+        function handleMessage(data) {
+            const type = data.type;
+            const payload = data.payload;
+            switch (type) {
+                case 'interview_status':
+                    interviewActive = payload.active;
+                    console.log(`Interview status: ${interviewActive ? 'Active' : 'Inactive'}. ${payload.message || ''}`);
+                    
+                    // Capture this log message
+                    const statusLogMessage = `[${new Date().toLocaleTimeString()}] Interview status: ${interviewActive ? 'Active' : 'Inactive'}. ${payload.message || ''}`;
+                    capturedServerLogs.unshift(statusLogMessage);
+                    
+                    if (devModeActive) addServerLog(`Interview status: ${interviewActive ? 'Active' : 'Inactive'}. ${payload.message || ''}`);
+                    setButtonStates();
+                    if (interviewActive && payload.initial_emotion_pref !== undefined) {
+                        emotionAnalysisEnabled = payload.initial_emotion_pref;
+                        emotionToggle.checked = emotionAnalysisEnabled;
+                        if (ws && ws.readyState === WebSocket.OPEN) {
+                            ws.send(JSON.stringify({ type: 'set_emotion_analysis', payload: emotionAnalysisEnabled }));
+                        }
+                    }
+                    if (interviewActive && payload.message && payload.message.toLowerCase().includes("started")) {
+                        if (devModeActive) {
+                            document.getElementById('transcript-container').innerHTML = '';
+                            document.getElementById('grouped-questions').innerHTML = '<p>Waiting for questions...</p>';
+                        }
+                        document.getElementById('real-time-evaluation-list').innerHTML = '<p>Waiting for first evaluation...</p>';
+                        document.getElementById('generated-questions').innerHTML = '<p>Waiting for suggestions...</p>';
+
+                        // Reset emotion chart for new interview and start live tracking
+                        emotionData.datasets.forEach(dataset => dataset.data = []);
+                        currentEmotionData = { positive: 0, negative: 0, neutral: 1 };
+                        currentFacialEmotion = 'neutral';
+                        currentAudioEmotion = 'audio_neutral';
+                        if (emotionChart) {
+                            emotionChart.update();
+                        }
+                        updateLiveEmotionDisplay();
+                        startEmotionTracking();
+                    }
+                    break;
+                case 'topics_update': // For checking off items automatically
+                    if (payload.covered_topics) {
+                        payload.covered_topics.forEach(topic => {
+                            const li = topicList.querySelector(`li[data-topic="${escapeHTML(topic)}"]`);
+                            if (li && !li.classList.contains('covered')) {
+                                li.classList.add('covered');
+                                li.querySelector('input').checked = true;
+                            }
+                        });
+                    }
+                    break;
+                case 'topics_full_update': // For initialization and manual add/remove/toggle sync
+                    if (payload.topics) renderTopicTracker(payload.topics);
+                    break;
+                case 'transcript': 
+                    // Always capture transcript data
+                    if (interviewActive) {
+                        capturedTranscripts.push({
+                            deviceType: payload.device_type,
+                            text: payload.transcript,
+                            timestamp: payload.timestamp
+                        });
+                        
+                        // Only display if dev mode is active
+                        if (devModeActive) {
+                            addTranscript(payload.device_type, payload.transcript, payload.timestamp);
+                        }
+                    }
+                    break;
+                case 'merged_groups': 
+                    // Always capture question groups data
+                    if (interviewActive) {
+                        capturedQuestionGroups = payload.groups;
+                        
+                        // Only display if dev mode is active
+                        if (devModeActive) {
+                            updateQuestionGroups(payload.groups);
+                        }
+                    }
+                    break;
+                case 'generated_questions': if (interviewActive) updateGeneratedQuestions(payload.history); break;
+                case 'evaluation': if (interviewActive) updateRealTimeEvaluation(payload); break;
+                case 'connection_status': updateConnectionStatus(payload.device_type, payload.status); break;
+                case 'server_message':
+                    // Always capture server logs
+                    const logMessage = `[${new Date().toLocaleTimeString()}] ${payload.message}`;
+                    capturedServerLogs.unshift(logMessage); // Add to beginning for newest first
+                    
+                    // Only display if dev mode is active
+                    if (devModeActive) addServerLog(payload.message);
+                    
+                    // Always log critical messages to console
+                    console.log('Server:', payload.message);
+                    break;
+                case 'detection':
+                    if (interviewActive && emotionAnalysisEnabled) {
+                        updateEmotionChart(payload.label, payload.timestamp);
+                    }
+                    break;
+                default: console.log('Unknown message type:', type);
+            }
+        }
+
+        function addTranscript(deviceType, text, timestamp) {
+            const container = document.getElementById('transcript-container');
+            const div = document.createElement('div');
+            div.className = `transcript ${deviceType}`;
+            div.innerHTML = `<strong>${escapeHTML(deviceType)}:</strong> ${escapeHTML(text)} <span class="timestamp">[${escapeHTML(timestamp)}]</span>`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function updateQuestionGroups(groups) {
+            const container = document.getElementById('grouped-questions');
+            container.innerHTML = '';
+            if (groups && groups.length > 0) {
+                groups.forEach((group, groupIndex) => {
+                    const groupDiv = document.createElement('div');
+                    groupDiv.className = 'question-group';
+                    let groupHtml = `<strong>Group ${groupIndex + 1}:</strong><ul>`;
+                    group.forEach(question => groupHtml += `<li class="question">${escapeHTML(question)}</li>`);
+                    groupHtml += `</ul>`;
+                    groupDiv.innerHTML = groupHtml;
+                    container.appendChild(groupDiv);
+                });
+            } else {
+                container.innerHTML = '<p>No question groups identified yet.</p>';
+            }
+        }
+
+        function updateGeneratedQuestions(history) {
+            const container = document.getElementById('generated-questions');
+            container.innerHTML = '';
+
+            if (history && history.length > 0) {
+                for (let i = history.length - 1; i >= 0; i--) {
+                    const generation = history[i];
+                    const setDiv = document.createElement('div');
+                    setDiv.className = 'generated-question-set';
+                    const typeClass = generation.type.toLowerCase().replace(/\s+/g, '');
+                    setDiv.innerHTML = `
+                        <span class="generation-meta">
+                            [${generation.timestamp}] <span class="type-${typeClass}">${escapeHTML(generation.type)}</span>
+                        </span>
+                        <p>${escapeHTML(generation.text)}</p>
+                    `;
+                    container.appendChild(setDiv);
+                }
+            } else {
+                container.innerHTML = '<p>No suggested questions generated yet.</p>';
+            }
+        }
+
+        function updateRealTimeEvaluation(payload) {
+            const container = document.getElementById('real-time-evaluation-list');
+            if (container.querySelector('p')) {
+                container.innerHTML = '';
+            }
+            const { id, text } = payload;
+            if (!text || text.trim() === '' || text.includes('[Evaluation skipped:') || text.includes('[Evaluation result was empty.]') || text.includes('[Evaluation Error:')) {
+                return;
+            }
+            const entryDiv = document.createElement('div');
+            entryDiv.className = 'evaluation-entry';
+            const time = new Date().toLocaleTimeString();
+            entryDiv.innerHTML = `
+                <span class="evaluation-timestamp">[${time}]</span>
+                <p class="evaluation-text">${escapeHTML(text)}</p>
+                <button class="dig-deeper-btn" onclick="requestFollowUp('${escapeHTML(id)}')">Dig Deeper</button>
+            `;
+            container.appendChild(entryDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function updateConnectionStatus(deviceType, status) {
+            const element = document.getElementById(`${deviceType.toLowerCase()}-status`);
+            if (element) {
+                element.textContent = `${deviceType}: ${status.charAt(0).toUpperCase() + status.slice(1)}`;
+                element.className = `status-indicator status-${status}`;
+            }
+        }
+
+        function addServerLog(message) {
+            const log = document.getElementById('server-log');
+            const entry = document.createElement('div');
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            if (log.firstChild) {
+                log.insertBefore(entry, log.firstChild);
+            } else {
+                log.appendChild(entry);
+            }
+        }
+
+        function addServerLog(message) {
+            const log = document.getElementById('server-log');
+            const entry = document.createElement('div');
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            if (log.firstChild) {
+                log.insertBefore(entry, log.firstChild);
+            } else {
+                log.appendChild(entry);
+            }
+        }
+
+        function escapeHTML(str) {
+            if (typeof str !== 'string') return String(str);
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setButtonStates();
+            initializeEmotionChart();
+            updateLiveEmotionDisplay(); // Initialize the live emotion display
+            connectWebSocket();
+        });
+    </script>
+</body>
+
+</html>

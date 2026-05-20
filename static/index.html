@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interview Assistant</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+        color: #333;
+      }
+
+      h1 {
+        color: #2c3e50;
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      .container {
+        display: flex;
+        gap: 20px;
+      }
+
+      .left-panel,
+      .right-panel {
+        flex: 1;
+      }
+
+      .card {
+        background: #f9f9f9;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .card h2 {
+        color: #3498db;
+        margin-top: 0;
+      }
+
+      .transcript-container {
+        max-height: 300px;
+        overflow-y: auto;
+        margin-bottom: 20px;
+      }
+
+      .transcript {
+        padding: 8px 12px;
+        margin: 5px 0;
+        border-radius: 5px;
+        background: #edf2f7;
+      }
+
+      .transcript.Interviewer {
+        background: #d5e8d4;
+      }
+
+      .transcript.Interviewee {
+        background: #dae8fc;
+      }
+
+      .question-group {
+        background: #fffbe6;
+        padding: 10px;
+        margin-bottom: 10px;
+        border-radius: 5px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+
+      .question {
+        margin: 5px 0;
+      }
+
+      .generated-questions {
+        white-space: pre-line;
+      }
+
+      .connection-status {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+
+      .status-indicator {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 15px;
+        font-size: 0.9em;
+      }
+
+      .status-connected {
+        background: #d4edda;
+        color: #155724;
+      }
+
+      .status-disconnected {
+        background: #f8d7da;
+        color: #721c24;
+      }
+
+      .log {
+        font-family: monospace;
+        font-size: 0.9em;
+        color: #666;
+        max-height: 150px;
+        overflow-y: auto;
+      }
+
+      /* Styles for displaying detections */
+      .detection-display {
+        padding: 10px;
+        margin-bottom: 10px;
+        border-radius: 5px;
+        background: #e9ecef; /* Light grey background */
+        display: flex;
+        align-items: center;
+        font-size: 1em;
+      }
+
+      .detection-label {
+        font-weight: bold;
+        margin-left: 5px;
+      }
+
+      .detection-type {
+        font-style: italic;
+        font-size: 0.9em;
+        color: #555;
+        margin-right: 10px;
+        padding: 2px 5px;
+        background-color: #dee2e6; /* Slightly darker grey */
+        border-radius: 3px;
+      }
+
+      .detection-timestamp {
+        font-size: 0.8em;
+        color: #777;
+        margin-left: auto; /* Pushes timestamp to the right */
+      }
+
+      /* Specific styles for Interviewee State Card to contain multiple detections */
+      /* #interviewee-state-card .card-content {
+            /* Add padding or other styles if needed */
+      /* } */
+
+      /* Styles for the real-time evaluation */
+      #evaluation-card {
+        border-left: 5px solid #f39c12; /* Highlight the evaluation card */
+      }
+      .evaluation-text {
+        white-space: pre-line; /* Preserve newlines from LLM output */
+        font-style: italic;
+        color: #555;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>Interview Assistant</h1>
+
+    <div class="connection-status">
+      <div>
+        <span class="status-indicator" id="interviewer-status"
+          >Interviewer: Disconnected</span
+        >
+      </div>
+      <div>
+        <span class="status-indicator" id="interviewee-status"
+          >Interviewee: Disconnected</span
+        >
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="left-panel">
+        <div class="card">
+          <h2>Transcription</h2>
+          <div id="transcript-container" class="transcript-container">
+            <!-- Transcripts will be added here -->
+          </div>
+        </div>
+
+        <div id="interviewee-state-card" class="card">
+          <h2>Interviewee State</h2>
+          <div id="interviewee-detections" class="card-content">
+            <!-- Detections (emotion/tone) will be added here -->
+            <p>Waiting for data...</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-panel">
+        <div class="card">
+          <h2>Question Groups</h2>
+          <div id="grouped-questions">
+            <!-- Question groups will be added here -->
+            <p>No question groups yet.</p>
+          </div>
+        </div>
+
+        <div id="evaluation-card" class="card">
+          <h2>Real-time Evaluation</h2>
+          <div id="real-time-evaluation">
+            <!-- Real-time evaluation will be added here -->
+            <p>Waiting for first question group...</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Suggested Questions</h2>
+          <div id="generated-questions" class="generated-questions">
+            <!-- Generated questions will be added here -->
+            <p>No suggested questions yet.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Server Log</h2>
+          <div id="server-log" class="log">
+            <!-- Server messages will be added here -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // WebSocket connection
+      let ws;
+      let isConnected = false;
+      // Keep track of the latest detection element IDs for quick updates
+      let latestDetectionElements = {}; // { deviceType: { detectionType: elementId, ... }, ... }
+
+      // Emoji map - Make sure this matches the labels from your detectors
+      const emojiMap = {
+        happy: "😀",
+        sad: "😢",
+        angry: "😠",
+        surprise: "😲",
+        fear: "😨",
+        disgust: "🤢",
+        neutral: "😐",
+        positive: "😊", // Added positive facial emotion
+        negative: "😞", // Added negative facial emotion
+        // Audio tone labels from your audio_tone_detector.py
+        audio_neutral: "🔊😐",
+        audio_positive: "🔊😊",
+        audio_negative: "🔊😞",
+        unknown: "❓", // Fallback
+      };
+
+      function connectWebSocket() {
+        const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+        const wsUrl = `${protocol}//${window.location.host}/ws_ui`;
+
+        ws = new WebSocket(wsUrl);
+
+        ws.onopen = () => {
+          console.log("WebSocket connection established");
+          isConnected = true;
+          addServerLog("Connected to server");
+        };
+
+        ws.onmessage = (event) => {
+          const data = JSON.parse(event.data);
+          // console.log('Received message:', data);  // Debug log (can be chatty)
+          handleMessage(data);
+        };
+
+        ws.onclose = () => {
+          console.log("WebSocket connection closed");
+          isConnected = false;
+          addServerLog("Disconnected from server");
+
+          // Try to reconnect after a delay
+          setTimeout(connectWebSocket, 3000);
+        };
+
+        ws.onerror = (error) => {
+          console.error("WebSocket error:", error);
+          addServerLog("WebSocket error");
+        };
+      }
+
+      function handleMessage(data) {
+        const type = data.type;
+        const payload = data.payload;
+
+        // console.log(`Handling message type: ${type}`, payload);  // Debug log
+
+        switch (type) {
+          case "header":
+            // addServerLog(`${payload.title}`); // Already logged on server start
+            break;
+
+          case "transcript":
+            addTranscript(
+              payload.device_type,
+              payload.transcript,
+              payload.timestamp
+            );
+            break;
+
+          case "merged_groups":
+            updateQuestionGroups(payload.groups);
+            break;
+
+          case "generated_questions":
+            updateGeneratedQuestions(payload.text);
+            break;
+
+          case "evaluation":
+            updateRealTimeEvaluation(payload.text);
+            break;
+
+          case "connection_status":
+            updateConnectionStatus(payload.device_type, payload.status);
+            break;
+
+          case "server_message":
+            addServerLog(payload.message);
+            break;
+
+          case "detection":
+            // Handle emotion or audio tone detection updates
+            // console.log('Detection update received:', payload);  // Debug log
+            updateDetectionDisplay(
+              payload.device_type,
+              payload.detection_type,
+              payload.label,
+              payload.timestamp
+            );
+            break;
+
+          default:
+            console.log("Unknown message type:", type);
+        }
+      }
+
+      function addTranscript(deviceType, text, timestamp) {
+        const container = document.getElementById("transcript-container");
+        const div = document.createElement("div");
+        div.className = `transcript ${deviceType}`;
+        div.innerHTML = `<strong>${deviceType} [${timestamp}]:</strong> ${escapeHTML(
+          text
+        )}`; // Escape text
+        container.appendChild(div);
+        // Keep the container scrolled to the bottom
+        container.scrollTop = container.scrollHeight;
+      }
+
+      function updateQuestionGroups(groups) {
+        const container = document.getElementById("grouped-questions");
+        container.innerHTML = ""; // Clear previous groups
+
+        if (groups && groups.length > 0) {
+          groups.forEach((group, groupIndex) => {
+            const groupDiv = document.createElement("div");
+            groupDiv.className = "question-group";
+            // Use an unordered list for questions within the group
+            let groupHtml = `<strong>Group ${groupIndex + 1}:</strong><ul>`;
+            group.forEach((question) => {
+              groupHtml += `<li class="question">${escapeHTML(question)}</li>`; // Escape HTML for safety
+            });
+            groupHtml += `</ul>`;
+            groupDiv.innerHTML = groupHtml;
+            container.appendChild(groupDiv);
+          });
+        } else {
+          container.innerHTML = "<p>No question groups yet.</p>";
+        }
+      }
+
+      function updateGeneratedQuestions(text) {
+        const container = document.getElementById("generated-questions");
+        // Use textContent or innerHTML carefully depending on whether text contains HTML
+        container.innerHTML = text
+          ? escapeHTML(text)
+          : "<p>No suggested questions yet.</p>"; // Escape HTML
+      }
+
+      function updateRealTimeEvaluation(text) {
+        const container = document.getElementById("real-time-evaluation");
+        // Simply set the text content of the evaluation div
+        container.innerHTML = text
+          ? `<p class="evaluation-text">${escapeHTML(text)}</p>`
+          : "<p>No evaluation generated yet.</p>";
+      }
+
+      function updateConnectionStatus(deviceType, status) {
+        const element = document.getElementById(
+          `${deviceType.toLowerCase()}-status`
+        );
+        if (element) {
+          element.textContent = `${deviceType}: ${
+            status.charAt(0).toUpperCase() + status.slice(1)
+          }`;
+          element.className = `status-indicator status-${status}`; // Use class for styling
+        }
+      }
+
+      function addServerLog(message) {
+        const log = document.getElementById("server-log");
+        const entry = document.createElement("div");
+        entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+        log.appendChild(entry);
+        log.scrollTop = log.scrollHeight; // Keep scrolled to the bottom
+      }
+
+      function updateDetectionDisplay(
+        deviceType,
+        detectionType,
+        label,
+        timestamp
+      ) {
+        // We only display Interviewee detections in the current layout
+        if (deviceType !== "Interviewee") {
+          return;
+        }
+
+        const detectionsContainer = document.getElementById(
+          "interviewee-detections"
+        );
+        if (!detectionsContainer) {
+          console.error("Interviewee detections container not found!");
+          return;
+        }
+
+        // Clear "Waiting for data..." message on first detection
+        if (detectionsContainer.querySelector("p")) {
+          detectionsContainer.innerHTML = "";
+          latestDetectionElements = { Interviewer: {}, Interviewee: {} }; // Reset tracking on first detection display
+        }
+
+        // Create a unique key for this specific detection type for this device
+        const detectionKey = `${deviceType}_${detectionType}`; // e.g., "Interviewee_emotion", "Interviewee_audio_tone"
+
+        let detectionElement = null;
+
+        // Check if we have a stored reference to the element for this detection type
+        if (
+          latestDetectionElements[deviceType] &&
+          latestDetectionElements[deviceType][detectionType]
+        ) {
+          detectionElement = document.getElementById(
+            latestDetectionElements[deviceType][detectionType]
+          );
+        }
+
+        if (!detectionElement) {
+          // If element doesn't exist, create a new one
+          detectionElement = document.createElement("div");
+          // Generate a unique enough ID (e.g., "detection-Interviewee_emotion-...")
+          const elementId = `detection-${detectionKey}-${Date.now()}`; // Add timestamp for uniqueness if multiple instances of the same type needed
+          detectionElement.id = elementId;
+          detectionElement.className = "detection-display"; // Apply styling class
+          detectionsContainer.appendChild(detectionElement);
+
+          // Store the ID of this new element
+          if (!latestDetectionElements[deviceType]) {
+            latestDetectionElements[deviceType] = {};
+          }
+          latestDetectionElements[deviceType][detectionType] = elementId;
+
+          // Remove the *previous* element for this type if it existed but we lost its ID
+          // (This is a fallback, ideally we'd update the existing element)
+          // This requires tracking the element itself or reliably generating the ID.
+          // Using the ID approach and Date.now() makes each new element unique.
+          // A simpler approach is to fix the ID to "interviewee-emotion-display" and "interviewee-tone-display"
+          // Let's refactor to use fixed IDs for simpler updating.
+          const fixedId = `${deviceType.toLowerCase()}-${detectionType.replace(
+            "_",
+            "-"
+          )}-display`;
+          detectionElement.id = fixedId;
+          // Remove any old element with this fixed ID before adding
+          const oldElement = document.getElementById(fixedId);
+          if (oldElement) {
+            oldElement.remove();
+          }
+          detectionsContainer.appendChild(detectionElement);
+        } else {
+          // Element already exists, we will update its content below
+          // (This branch is reached if we use fixed IDs like "interviewee-emotion-display")
+        }
+
+        // Refactored logic: Use fixed IDs and always get/create/update that fixed ID element
+        const fixedId = `${deviceType.toLowerCase()}-${detectionType.replace(
+          "_",
+          "-"
+        )}-display`;
+        let elementToUpdate = document.getElementById(fixedId);
+
+        if (!elementToUpdate) {
+          // If it doesn't exist, create it and add to container
+          elementToUpdate = document.createElement("div");
+          elementToUpdate.id = fixedId;
+          elementToUpdate.className = "detection-display";
+          detectionsContainer.appendChild(elementToUpdate);
+        }
+
+        // Update the content of the element
+        const emoji = emojiMap[label.toLowerCase()] || emojiMap["unknown"]; // Get emoji
+        const displayType =
+          detectionType.replace("_", " ").charAt(0).toUpperCase() +
+          detectionType.replace("_", " ").slice(1); // Format like "Emotion", "Audio Tone"
+        const timestamp_str = timestamp; // Use timestamp provided by server
+
+        elementToUpdate.innerHTML = `
+                <span class="detection-type">${escapeHTML(displayType)}</span>
+                <span class="detection-emoji">${emoji}</span>
+                <span class="detection-label">${escapeHTML(label)}</span>
+                <span class="detection-timestamp">${timestamp_str}</span>
+            `;
+
+        // Log this detection update to the server log as well
+        // addServerLog(`${deviceType} ${detectionType}: ${label}`); // This can be chatty, optional
+      }
+
+      // Helper function to escape HTML characters
+      function escapeHTML(str) {
+        if (typeof str !== "string") {
+          return String(str); // Ensure it's a string
+        }
+        const div = document.createElement("div");
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      // Connect when page loads
+      document.addEventListener("DOMContentLoaded", connectWebSocket);
+    </script>
+  </body>
+</html>

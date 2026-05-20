@@ -1,0 +1,25 @@
+Job Title: Senior Software Engineer (Backend)
+
+We are looking for a highly skilled Senior Backend Engineer to join our team. The ideal candidate will have extensive experience in designing, developing, and maintaining robust, scalable, and high-performance backend services.
+
+Key Responsibilities:
+- Design and implement APIs using Python (Flask/Django) or Node.js (Express).
+- Develop and maintain microservices architectures.
+- Work with relational databases (PostgreSQL, MySQL) and NoSQL databases (MongoDB, Redis).
+- Implement caching strategies.
+- Write unit, integration, and end-to-end tests.
+- Deploy applications using Docker and Kubernetes.
+- Monitor and optimize application performance.
+- Participate in code reviews and mentor junior engineers.
+- Agile development methodologies.
+
+Required Skills:
+- 5+ years of backend development experience.
+- Strong proficiency in Python or Node.js.
+- Experience with cloud platforms (AWS, Azure, GCP).
+- Microservices design patterns.
+- Docker and Kubernetes.
+- Database design and optimization.
+- API design (REST, GraphQL).
+- Experience with CI/CD pipelines.
+- Git version control.

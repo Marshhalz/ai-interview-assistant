@@ -1,0 +1,66 @@
+# ─── Python ────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.Python
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# ─── ML model weights (download separately) ───────────────
+# Sentence-transformer / similarity model (≈1.4 GB)
+models/
+# wav2vec2 emotion model (downloaded on first run from HuggingFace)
+wav2vec2_emotion_model/
+# Whisper models cache
+whisper_models/
+
+# ─── Runtime artifacts ─────────────────────────────────────
+# Audio recordings from interview sessions
+audio/
+*.wav
+*.mp3
+*.flac
+
+# Generated interview reports
+interview_reports/
+*.pdf
+
+# Live runtime input (user supplies their own — examples/ has templates)
+job_description.txt
+cv_skills.txt
+
+# Logs
+*.log
+logs/
+
+# ─── ML experiment tracking ────────────────────────────────
+wandb/
+mlruns/
+
+# ─── Secrets ───────────────────────────────────────────────
+.env
+.env.local
+*.pem
+*.key
+
+# ─── Editor / OS ───────────────────────────────────────────
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ─── Jupyter ───────────────────────────────────────────────
+.ipynb_checkpoints/
+
+# ─── Archive files ─────────────────────────────────────────
+*.zip
+*.tar.gz
+*.7z
